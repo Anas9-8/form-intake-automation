@@ -17,7 +17,8 @@ Bestellformulare kommen als Excel-Datei an. Ein Roboter liest sie und prüft neu
 
 - **UiPath:** Ein bekanntes Werkzeug für Automatisierung. Man sieht den Ablauf als Bild.
 - **Feste Regeln statt KI:** Jeder kann nachlesen, warum ein Formular abgelehnt wurde.
-- **CSV-Dateien:** Man kann sie überall öffnen. Es braucht keine Datenbank.
+- **CSV-Dateien:** Man kann sie überall öffnen. Der Roboter braucht keine Datenbank.
+- **SQL für die Auswertung:** Ein kleines Programm lädt die Listen in eine Datenbank. Vier Abfragen zeigen zum Beispiel, warum ein Mensch entscheiden musste.
 - **Mensch in der Mitte:** Der Roboter soll nicht raten. Bei Zweifel entscheidet ein Mensch.
 
 ## 10 Fragen im Vorstellungsgespräch

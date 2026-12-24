@@ -19,6 +19,17 @@ Somebody opens every order form, checks it and types it into a list. That is slo
 | 3 | go into the result list |
 | 7 | go to review: missing e-mail, quantity written as a word, over 1,000 euros, number used twice, unclear category, impossible date, damaged file |
 
+## Questions to the results in SQL
+
+`python auswertung.py` loads both lists into a small SQLite database and runs the queries in [`sql/fragen.sql`](sql/fragen.sql). It needs only Python.
+
+| Question | Answer for the sample forms |
+|---|---|
+| How many went through, how many to a person? | 3 and 7 |
+| How much money per category? | chemicals 170.20 euros, consumables 138.00 euros |
+| Which orders are above average? | BA-2026-002, gloves, 138.00 euros |
+| Why did a person have to decide? | seven different reasons, one form each |
+
 ## Run it
 
 **In the browser:** open the [demo](https://anas9-8.github.io/formular/). It uses the same nine rules in JavaScript.
@@ -30,7 +41,7 @@ Somebody opens every order form, checks it and types it into a list. That is slo
 3. Open `Main.xaml` and press **Run**.
 4. Look at `uipath/Data/3_Ergebnis`, `2_Pruefen` and `Audit_Log.csv`.
 
-`python make_forms.py` creates the sample forms again (needs `pip install openpyxl==3.1.5`). Tests: `npm test`.
+`python make_forms.py` creates the sample forms again (needs `pip install openpyxl==3.1.5`). Tests: `npm test` and `python -m unittest discover tests`.
 
 ## What is inside
 
@@ -40,7 +51,8 @@ Somebody opens every order form, checks it and types it into a list. That is slo
 | `uipath/Formular_Pruefen.xaml` | reads one form and checks the nine rules |
 | `make_forms.py` | creates the invented sample forms |
 | `regeln.js` | the same nine rules for the browser version |
-| `tests/` | checks the rules of the browser version against the robot's recorded result |
+| `auswertung.py`, `sql/` | the SQL questions above |
+| `tests/` | checks the browser rules against the robot's recorded result, and the SQL answers against the lists |
 
 ## Limitations
 
