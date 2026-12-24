@@ -1,0 +1,11 @@
+.local/
+.screenshots/
+.settings/
+.objects/
+.tmh/
+.project/
+.codedworkflows/
+.entities/
+__pycache__/
+~*
+.templates/

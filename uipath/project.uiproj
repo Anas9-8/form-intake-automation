@@ -1,0 +1,6 @@
+{
+  "Name": "Formular_Eingang",
+  "ProjectType": "Process",
+  "Description": "Reads fictional order forms, checks them with rules, sends doubtful ones to a person",
+  "MainFile": "Main.xaml"
+}

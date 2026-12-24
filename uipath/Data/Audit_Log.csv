@@ -1,0 +1,30 @@
+﻿2026-12-24 17:53:29;01_ok_ethanol.xlsx;OK;
+2026-12-24 17:53:30;02_ok_handschuhe.xlsx;OK;
+2026-12-24 17:53:30;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
+2026-12-24 17:53:30;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
+2026-12-24 17:53:30;05_ueber_1000_euro.xlsx;PRUEFEN;Ueber 1000 Euro: Genehmigung noetig
+2026-12-24 17:53:30;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
+2026-12-24 17:53:30;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
+2026-12-24 17:53:30;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungueltig (erwartet JJJJ-MM-TT)
+2026-12-24 17:53:30;09_ok_puffer.xlsx;OK;
+2026-12-24 17:53:31;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar
+2026-12-24 18:00:19;01_ok_ethanol.xlsx;OK;
+2026-12-24 18:00:19;02_ok_handschuhe.xlsx;OK;
+2026-12-24 18:00:19;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
+2026-12-24 18:00:19;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
+2026-12-24 18:00:20;05_ueber_1000_euro.xlsx;PRUEFEN;Ueber 1000 Euro: Genehmigung noetig
+2026-12-24 18:00:20;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
+2026-12-24 18:00:20;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
+2026-12-24 18:00:20;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungueltig (erwartet JJJJ-MM-TT)
+2026-12-24 18:00:20;09_ok_puffer.xlsx;OK;
+2026-12-24 18:00:20;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar
+2026-12-24 18:01:05;01_ok_ethanol.xlsx;OK;
+2026-12-24 18:01:05;02_ok_handschuhe.xlsx;OK;
+2026-12-24 18:01:05;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
+2026-12-24 18:01:05;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
+2026-12-24 18:01:05;05_ueber_1000_euro.xlsx;PRUEFEN;Über 1000 Euro: Genehmigung nötig
+2026-12-24 18:01:05;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
+2026-12-24 18:01:05;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
+2026-12-24 18:01:06;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungültig (erwartet JJJJ-MM-TT)
+2026-12-24 18:01:06;09_ok_puffer.xlsx;OK;
+2026-12-24 18:01:06;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar

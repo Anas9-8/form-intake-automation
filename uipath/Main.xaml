@@ -1,0 +1,172 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Main" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:s="clr-namespace:System;assembly=System.Private.CoreLib" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>GlobalConstantsNamespace</x:String>
+      <x:String>GlobalVariablesNamespace</x:String>
+      <x:String>System</x:String>
+      <x:String>System.Collections</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Collections.ObjectModel</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.IO</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel.Activities</AssemblyReference>
+      <AssemblyReference>UiPath.Excel</AssemblyReference>
+      <AssemblyReference>System.ObjectModel</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Formular-Eingang" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="s:String[]" Default="[{&quot;Formular-Nr&quot;, &quot;Datum&quot;, &quot;Name&quot;, &quot;Abteilung&quot;, &quot;E-Mail&quot;, &quot;Artikel&quot;, &quot;Menge&quot;, &quot;Einzelpreis&quot;, &quot;Bemerkung&quot;}]" Name="feldNamen" />
+      <Variable x:TypeArguments="scg:List(x:String)" Default="[New List(Of String)()]" Name="bekannteNummern" />
+      <Variable x:TypeArguments="x:Int32" Default="[0]" Name="anzahlOk" />
+      <Variable x:TypeArguments="x:Int32" Default="[0]" Name="anzahlPruefen" />
+    </Sequence.Variables>
+    <sap:WorkflowViewStateService.ViewState>
+      <scg:Dictionary x:TypeArguments="x:String, x:Object">
+        <x:Boolean x:Key="IsExpanded">True</x:Boolean>
+      </scg:Dictionary>
+    </sap:WorkflowViewStateService.ViewState>
+    <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Ordner 2_Pruefen anlegen" sap2010:WorkflowViewState.IdRef="CreateDirectory_1" Path="Data\2_Pruefen" />
+    <ui:CreateDirectory ContinueOnError="{x:Null}" Output="{x:Null}" DisplayName="Ordner 3_Ergebnis anlegen" sap2010:WorkflowViewState.IdRef="CreateDirectory_2" Path="Data\3_Ergebnis" />
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Neue Ergebnisliste mit Kopfzeile" Encoding="utf-8" FileName="Data\3_Ergebnis\Ergebnis.csv" sap2010:WorkflowViewState.IdRef="WriteTextFile_1" Text="[&quot;Formular-Nr;Datum;Name;Abteilung;Artikel;Menge;Gesamt EUR;Kategorie&quot;]" />
+    <ui:WriteTextFile File="{x:Null}" Output="{x:Null}" DisplayName="Neue Pruefliste mit Kopfzeile" Encoding="utf-8" FileName="Data\2_Pruefen\Pruefliste.csv" sap2010:WorkflowViewState.IdRef="WriteTextFile_2" Text="[&quot;Datei;Formular-Nr;Grund&quot;]" />
+    <ui:ForEach x:TypeArguments="x:String" CurrentIndex="{x:Null}" DisplayName="Fuer jedes Formular im Eingang" sap2010:WorkflowViewState.IdRef="ForEach`1_1" Values="[Directory.GetFiles(&quot;Data\1_Eingang&quot;, &quot;*.xlsx&quot;).Where(Function(f) Not Path.GetFileName(f).StartsWith(&quot;~$&quot;)).OrderBy(Function(f) f).ToArray()]">
+      <ui:ForEach.Body>
+        <ActivityAction x:TypeArguments="x:String">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="x:String" Name="datei" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Sequence.Variables>
+              <Variable x:TypeArguments="sd:DataTable" Name="dt_Formular" />
+              <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="felder" />
+              <Variable x:TypeArguments="x:String" Name="formularNr" />
+              <Variable x:TypeArguments="x:String" Name="grund" />
+              <Variable x:TypeArguments="x:String" Name="kategorie" />
+              <Variable x:TypeArguments="x:Decimal" Name="gesamt" />
+            </Sequence.Variables>
+            <Assign DisplayName="Formular-Nr zuruecksetzen" sap2010:WorkflowViewState.IdRef="Assign_1">
+              <Assign.To>
+                <OutArgument x:TypeArguments="x:String">[formularNr]</OutArgument>
+              </Assign.To>
+              <Assign.Value>
+                <InArgument x:TypeArguments="x:String">[String.Empty]</InArgument>
+              </Assign.Value>
+            </Assign>
+            <TryCatch DisplayName="Formular lesen und pruefen" sap2010:WorkflowViewState.IdRef="TryCatch_1">
+              <TryCatch.Try>
+                <Sequence DisplayName="Try" sap2010:WorkflowViewState.IdRef="Sequence_3">
+                  <ui:ReadRange Range="{x:Null}" AddHeaders="False" DataTable="[dt_Formular]" DisplayName="Excel-Formular lesen" sap2010:WorkflowViewState.IdRef="ReadRange_1" SheetName="[&quot;Formular&quot;]" WorkbookPath="[datei]" />
+                  <Assign DisplayName="Felder als Name-Wert-Paare speichern" sap2010:WorkflowViewState.IdRef="Assign_2">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[felder]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[feldNamen.ToDictionary(Function(n) n, Function(n) String.Join("", dt_Formular.AsEnumerable().Where(Function(r) Convert.ToString(r(0)).Trim() = n).Take(1).Select(Function(r) Convert.ToString(r(1), CultureInfo.InvariantCulture).Trim())))]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <Assign DisplayName="Formular-Nr merken" sap2010:WorkflowViewState.IdRef="Assign_3">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:String">[formularNr]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:String">[felder("Formular-Nr")]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                  <ui:InvokeWorkflowFile ArgumentsVariable="{x:Null}" DisplayName="Regeln pruefen" sap2010:WorkflowViewState.IdRef="InvokeWorkflowFile_1" UnSafe="False" WorkflowFileName="Formular_Pruefen.xaml">
+                    <ui:InvokeWorkflowFile.Arguments>
+                      <InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)" x:Key="in_Felder">[felder]</InArgument>
+                      <InArgument x:TypeArguments="scg:List(x:String)" x:Key="in_BekannteNummern">[bekannteNummern]</InArgument>
+                      <OutArgument x:TypeArguments="x:String" x:Key="out_Grund">[grund]</OutArgument>
+                      <OutArgument x:TypeArguments="x:String" x:Key="out_Kategorie">[kategorie]</OutArgument>
+                      <OutArgument x:TypeArguments="x:Decimal" x:Key="out_Gesamt">[gesamt]</OutArgument>
+                    </ui:InvokeWorkflowFile.Arguments>
+                  </ui:InvokeWorkflowFile>
+                  <InvokeMethod DisplayName="Nummer als bekannt speichern" sap2010:WorkflowViewState.IdRef="InvokeMethod_1" MethodName="Add">
+                    <InvokeMethod.TargetObject>
+                      <InArgument x:TypeArguments="scg:List(x:String)">[bekannteNummern]</InArgument>
+                    </InvokeMethod.TargetObject>
+                    <InArgument x:TypeArguments="x:String">[formularNr]</InArgument>
+                  </InvokeMethod>
+                </Sequence>
+              </TryCatch.Try>
+              <TryCatch.Catches>
+                <Catch x:TypeArguments="s:Exception" sap2010:WorkflowViewState.IdRef="Catch`1_1">
+                  <ActivityAction x:TypeArguments="s:Exception">
+                    <ActivityAction.Argument>
+                      <DelegateInArgument x:TypeArguments="s:Exception" Name="exception" />
+                    </ActivityAction.Argument>
+                    <Sequence DisplayName="Catch" sap2010:WorkflowViewState.IdRef="Sequence_4">
+                      <ui:LogMessage DisplayName="Lesefehler melden" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Warn" Message="[&quot;Nicht lesbar: &quot; &amp; Path.GetFileName(datei) &amp; &quot; - &quot; &amp; exception.Message]" />
+                      <Assign DisplayName="Grund merken: nicht lesbar" sap2010:WorkflowViewState.IdRef="Assign_4">
+                        <Assign.To>
+                          <OutArgument x:TypeArguments="x:String">[grund]</OutArgument>
+                        </Assign.To>
+                        <Assign.Value>
+                          <InArgument x:TypeArguments="x:String">["Datei ist nicht lesbar"]</InArgument>
+                        </Assign.Value>
+                      </Assign>
+                    </Sequence>
+                  </ActivityAction>
+                </Catch>
+              </TryCatch.Catches>
+            </TryCatch>
+            <If Condition="[grund = &quot;&quot;]" DisplayName="Ist das Formular in Ordnung?" sap2010:WorkflowViewState.IdRef="If_1">
+              <If.Then>
+                <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+                  <ui:AppendLine File="{x:Null}" DisplayName="Zeile in Ergebnisliste schreiben" Encoding="utf-8" FileName="Data\3_Ergebnis\Ergebnis.csv" sap2010:WorkflowViewState.IdRef="AppendLine_1" Text="[String.Join(&quot;;&quot;, {felder(&quot;Formular-Nr&quot;), felder(&quot;Datum&quot;), felder(&quot;Name&quot;), felder(&quot;Abteilung&quot;), felder(&quot;Artikel&quot;), felder(&quot;Menge&quot;), gesamt.ToString(&quot;0.00&quot;, CultureInfo.InvariantCulture), kategorie}.Select(Function(w) w.Replace(&quot;;&quot;, &quot;,&quot;)))]" UseDefaultEncoding="False" />
+                  <Assign DisplayName="Zaehler OK erhoehen" sap2010:WorkflowViewState.IdRef="Assign_5">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Int32">[anzahlOk]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Int32">[anzahlOk + 1]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Then>
+              <If.Else>
+                <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_6">
+                  <ui:AppendLine File="{x:Null}" DisplayName="Zeile in Pruefliste schreiben" Encoding="utf-8" FileName="Data\2_Pruefen\Pruefliste.csv" sap2010:WorkflowViewState.IdRef="AppendLine_2" Text="[Path.GetFileName(datei) &amp; &quot;;&quot; &amp; formularNr.Replace(&quot;;&quot;, &quot;,&quot;) &amp; &quot;;&quot; &amp; grund]" UseDefaultEncoding="False" />
+                  <ui:CopyFile ContinueOnError="{x:Null}" DestinationResource="{x:Null}" PathResource="{x:Null}" Destination="[Path.Combine(&quot;Data\2_Pruefen&quot;, Path.GetFileName(datei))]" DisplayName="Formular fuer die Pruefung kopieren" sap2010:WorkflowViewState.IdRef="CopyFile_1" Overwrite="True" Path="[datei]" />
+                  <Assign DisplayName="Zaehler Pruefen erhoehen" sap2010:WorkflowViewState.IdRef="Assign_6">
+                    <Assign.To>
+                      <OutArgument x:TypeArguments="x:Int32">[anzahlPruefen]</OutArgument>
+                    </Assign.To>
+                    <Assign.Value>
+                      <InArgument x:TypeArguments="x:Int32">[anzahlPruefen + 1]</InArgument>
+                    </Assign.Value>
+                  </Assign>
+                </Sequence>
+              </If.Else>
+            </If>
+            <ui:AppendLine File="{x:Null}" DisplayName="Schritt im Audit-Log festhalten" Encoding="utf-8" FileName="Data\Audit_Log.csv" sap2010:WorkflowViewState.IdRef="AppendLine_3" Text="[DateTime.Now.ToString(&quot;yyyy-MM-dd HH:mm:ss&quot;, CultureInfo.InvariantCulture) &amp; &quot;;&quot; &amp; Path.GetFileName(datei) &amp; &quot;;&quot; &amp; If(grund = &quot;&quot;, &quot;OK&quot;, &quot;PRUEFEN&quot;) &amp; &quot;;&quot; &amp; grund]" UseDefaultEncoding="False" />
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEach.Body>
+    </ui:ForEach>
+    <ui:LogMessage DisplayName="Ergebnis melden" sap2010:WorkflowViewState.IdRef="LogMessage_2" Level="Info" Message="[&quot;Fertig. OK: &quot; &amp; anzahlOk.ToString() &amp; &quot;, zur Pruefung: &quot; &amp; anzahlPruefen.ToString()]" />
+  </Sequence>
+</Activity>

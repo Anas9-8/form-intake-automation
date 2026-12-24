@@ -1,0 +1,8 @@
+﻿Datei;Formular-Nr;Grund
+03_fehlende_email.xlsx;BA-2026-003;Pflichtfeld fehlt: E-Mail
+04_menge_als_text.xlsx;BA-2026-004;Menge ist keine ganze Zahl von 1 bis 500
+05_ueber_1000_euro.xlsx;BA-2026-005;Über 1000 Euro: Genehmigung nötig
+06_doppelte_nummer.xlsx;BA-2026-002;Formular-Nr ist doppelt
+07_unklarer_artikel.xlsx;BA-2026-007;Kategorie ist unklar
+08_falsches_datum.xlsx;BA-2026-008;Datum ist ungültig (erwartet JJJJ-MM-TT)
+10_kaputte_datei.xlsx;;Datei ist nicht lesbar
