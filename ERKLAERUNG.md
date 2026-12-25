@@ -1,25 +1,27 @@
-# Formular-Eingang mit UiPath: einfach erklärt
+# Rechnungseingang mit UiPath und n8n: einfach erklärt
 
 ## Was macht das Projekt?
 
-Bestellformulare kommen als Excel-Datei an. Ein Roboter liest sie und prüft neun Regeln. Gute Formulare kommen in eine Liste. Unklare Formulare bekommt ein Mensch, zusammen mit dem Grund.
+Firmen bekommen Rechnungen als XML-Datei. Das nennt man E-Rechnung. Ein Roboter liest jede Rechnung und stellt neun Fragen, bevor Geld bezahlt wird. Gute Rechnungen kommen in die Liste für die Buchhaltung. Alles andere bekommt ein Mensch, zusammen mit dem Grund. Der gleiche Ablauf ist zweimal gebaut: in UiPath und in n8n.
 
 ## Schritt für Schritt
 
 1. Der Roboter öffnet jede Datei im Ordner „1_Eingang“.
-2. Er liest neun Felder, zum Beispiel Datum, E-Mail, Menge und Preis.
-3. Er prüft neun Regeln. Beispiel: Ist die Formular-Nummer schon einmal da gewesen?
-4. Ist alles gut, schreibt er das Formular in die Ergebnisliste.
-5. Ist etwas unklar, kopiert er die Datei nach „2_Pruefen“ und schreibt den Grund dazu.
-6. Jeder Schritt steht mit Datum im Audit-Log.
+2. Er liest 17 Angaben. In der Liste „Felder.csv“ steht, wo jede Angabe in der Datei zu finden ist.
+3. Er prüft neun Regeln. Beispiel: Gehört die IBAN wirklich zu diesem Lieferanten?
+4. Ist alles gut, schreibt er eine Zeile in „3_Ergebnis/Ergebnis.csv“.
+5. Ist etwas falsch, legt er die Datei in „2_Pruefen“ und schreibt den Grund in die Prüfliste.
+6. Jede Entscheidung steht mit Uhrzeit im Audit-Log.
+7. Ein Mensch schaut nur noch die unklaren Fälle an.
 
 ## Warum diese Werkzeuge?
 
-- **UiPath:** Ein bekanntes Werkzeug für Automatisierung. Man sieht den Ablauf als Bild.
-- **Feste Regeln statt KI:** Jeder kann nachlesen, warum ein Formular abgelehnt wurde.
-- **CSV-Dateien:** Man kann sie überall öffnen. Der Roboter braucht keine Datenbank.
-- **SQL für die Auswertung:** Ein kleines Programm lädt die Listen in eine Datenbank. Vier Abfragen zeigen zum Beispiel, warum ein Mensch entscheiden musste.
-- **Mensch in der Mitte:** Der Roboter soll nicht raten. Bei Zweifel entscheidet ein Mensch.
+- **UiPath:** arbeitet wie ein Mensch am Computer. Es kann auch alte Programme bedienen, die keine Schnittstelle haben. Viele Firmen in Deutschland suchen es.
+- **n8n:** verbindet Dienste über Schnittstellen. Es läuft auf dem eigenen Rechner, ohne Konto.
+- **XRechnung:** ist das deutsche Format für E-Rechnungen. Darum passt das Beispiel zu jeder Firma, nicht nur zu einer Branche.
+- **Feste Regeln statt KI:** Jeder kann nachlesen, warum eine Rechnung liegen bleibt. Bei Geld ist das wichtig.
+- **SQL:** Vier Abfragen zeigen zum Beispiel, wofür das Geld ausgegeben wird.
+- **BPMN:** Der Plan zeigt den Ablauf so, wie Fachabteilung und Technik ihn beide lesen können.
 
 ## 10 Fragen im Vorstellungsgespräch
 
@@ -27,46 +29,47 @@ Bestellformulare kommen als Excel-Datei an. Ein Roboter liest sie und prüft neu
 
 Ein Programm macht wiederholte Büroarbeit, die sonst ein Mensch am Computer macht.
 
-**2. Warum geht ein Fall an einen Menschen?**
+**2. Warum Rechnungen?**
 
-Wenn eine Regel verletzt ist. Zum Beispiel kostet eine Bestellung über 1000 Euro. Dann braucht es eine Genehmigung.
+Jede Firma bekommt sie. Seit 2025 muss jede Firma in Deutschland E-Rechnungen von anderen Firmen annehmen können. Ab 2027 und 2028 müssen die meisten Firmen sie auch schicken.
 
-**3. Was passiert mit einer kaputten Datei?**
+**3. Welche Rechnung ist gefälscht, und warum merkt es das offizielle Prüfprogramm nicht?**
 
-Der Roboter stoppt nicht. Try Catch fängt den Fehler ab. Die Datei geht zur Prüfung.
+Nummer 07. Die Datei ist richtig aufgebaut, nur die IBAN ist neu. Das offizielle Programm prüft den Aufbau. Es kennt unsere Lieferanten nicht. Mein Roboter vergleicht die IBAN mit der eigenen Liste.
 
-**4. Wie erkennen Sie doppelte Formulare?**
+**4. Was passiert dann?**
 
-Der Roboter merkt sich die Formular-Nummern. Kommt eine Nummer noch einmal, ist sie doppelt.
+Der Roboter bezahlt nicht. Er gibt dem Menschen die Telefonnummer aus der eigenen Liste. Die Nummer auf der gefälschten Rechnung gehört vielleicht dem Betrüger.
 
-**5. Warum haben Sie keine KI benutzt?**
+**5. Warum zwei Werkzeuge?**
 
-Die Regeln reichen aus. Sie sind schneller, kosten nichts und sind leicht zu prüfen.
+Firmen benutzen verschiedene. So sieht man, was das Werkzeug ist und was der Prozess ist. Ein Test zeigt, dass beide dieselben Listen schreiben.
 
-**6. Wozu ist das Audit-Log gut?**
+**6. Wann nehmen Sie UiPath, wann n8n?**
 
-Man kann später sehen, was mit jedem Formular passiert ist und warum.
+UiPath, wenn ein Programm nur Fenster und Knöpfe hat. n8n, wenn es Schnittstellen gibt, zum Beispiel E-Mail oder Web-Dienste.
 
-**7. Ist das Projekt im Einsatz?**
+**7. Welchen Fehler haben Sie beim Testen gefunden?**
 
-Nein. Es ist ein Beispiel mit zehn erfundenen Formularen.
+n8n hat eine kaputte Datei ohne Meldung weggelassen. Es waren nur elf statt zwölf Rechnungen. Jetzt bekommt jede Datei zuerst eine Nummer. Fehlt später eine Nummer, wird die Datei als „nicht lesbar“ gemeldet.
 
-**8. Wie haben Sie getestet?**
+**8. Warum haben Sie keine KI benutzt?**
 
-Zehn Formulare mit bekannten Fehlern. Drei sind gut, sieben müssen zur Prüfung. Die Browser-Version kommt zum gleichen Ergebnis.
+Die Rechnung ist schon Text für Computer. Feste Regeln reichen. Sie kosten nichts und sind leicht zu prüfen.
 
-**9. Was würden Sie für den echten Einsatz ändern?**
+**9. Ist das Projekt im Einsatz?**
 
-Einen Zeitplan, eine Nachricht an die prüfende Person, Zugriffsrechte und einen Test mit echten Formularen.
+Nein. Es ist ein Beispiel mit zwölf erfundenen Rechnungen. Für den echten Einsatz fehlen zum Beispiel ein Zeitplan, Rechte, ein Gedächtnis über mehrere Läufe und die Verbindung zum Buchhaltungsprogramm.
 
 **10. Welchen Teil hat KI geschrieben?**
 
-Der Ablauf entstand mit KI-Werkzeugen. Die Regeln sind klein und man kann jede einzeln zeigen.
+Ein großer Teil des Codes entstand mit KI-Werkzeugen. Ich habe die Aufgabe festgelegt, und Tests prüfen das Ergebnis. Die Teile und ihre Grenzen kann ich erklären.
 
 ## Vorführung in 2 Minuten
 
-1. Seite öffnen und das Problem nennen: Formulare prüfen kostet Zeit.
-2. Ein gutes Formular durch die Anlage schicken. Alle neun Lampen werden grün.
-3. Das Formular über 1000 Euro schicken. Eine Lampe wird gelb, das Blatt geht zum Menschen.
-4. „Alle zehn“ starten und danach selbst einen Fall freigeben.
-5. UiPath Studio öffnen und Main.xaml zeigen: Es ist der gleiche Ablauf.
+1. Die Seite öffnen. Fragen: „Eine dieser zwölf Rechnungen ist gefälscht. Welche?“
+2. Eine gute Rechnung anklicken: neun grüne Haken, grüner Korb.
+3. Die gefälschte Rechnung anklicken (Muster Bürobedarf, 114,24 €): Regel „IBAN gehört zum Lieferanten“ wird rot. Das Telefon zeigt die richtige Nummer.
+4. Unten eine Rechnung selbst ändern und den Roboter täuschen.
+5. Den Vergleich zeigen: Zehn bestehen die offizielle Prüfung, nur drei sollte man sofort bezahlen.
+6. UiPath Studio öffnen und Main.xaml zeigen: Es ist der gleiche Ablauf wie im Plan.

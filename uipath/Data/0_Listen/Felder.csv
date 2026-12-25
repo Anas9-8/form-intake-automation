@@ -1,0 +1,18 @@
+﻿Feld;Pflicht;Pfad
+Rechnungs-Nr;ja;ID
+Rechnungsdatum;ja;IssueDate
+Leistungsdatum;ja;Delivery/ActualDeliveryDate
+Verkäufer;ja;AccountingSupplierParty/Party/PartyLegalEntity/RegistrationName
+Anschrift Verkäufer;ja;AccountingSupplierParty/Party/PostalAddress/StreetName
+USt-IdNr;ja;AccountingSupplierParty/Party/PartyTaxScheme/CompanyID
+Empfänger;ja;AccountingCustomerParty/Party/PartyLegalEntity/RegistrationName
+Anschrift Empfänger;ja;AccountingCustomerParty/Party/PostalAddress/StreetName
+Leistung;ja;InvoiceLine/Item/Name
+Menge;ja;InvoiceLine/InvoicedQuantity
+Netto;ja;LegalMonetaryTotal/TaxExclusiveAmount
+Steuersatz;ja;TaxTotal/TaxSubtotal/TaxCategory/Percent
+Steuer;ja;TaxTotal/TaxAmount
+Brutto;nein;LegalMonetaryTotal/TaxInclusiveAmount
+IBAN;nein;PaymentMeans/PayeeFinancialAccount/ID
+Bestell-Nr;nein;OrderReference/ID
+Fällig;nein;DueDate

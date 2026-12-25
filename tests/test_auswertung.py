@@ -1,43 +1,41 @@
 """The SQL answers must fit the robot's lists. The expected numbers are added up here without SQL."""
-import csv
 import sqlite3
 import sys
 import unittest
+from collections import Counter
+from decimal import Decimal
 from pathlib import Path
 
-ROOT = Path(__file__).parent.parent
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).parent.parent))
 import auswertung  # noqa: E402
-
-
-def rows(name):
-    with open(ROOT / "uipath" / "Data" / name, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f, delimiter=";"))
 
 
 class SqlAnswers(unittest.TestCase):
     def setUp(self):
         self.db = auswertung.load()
-        self.good, self.unclear = rows("3_Ergebnis/Ergebnis.csv"), rows("2_Pruefen/Pruefliste.csv")
-        self.answer = [r for _, _, r in auswertung.answers(self.db)]
+        self.good, self.open = auswertung.read(auswertung.DATA / "3_Ergebnis/Ergebnis.csv"), auswertung.read(auswertung.DATA / "2_Pruefen/Pruefliste.csv")
+        self.answer = [rows for _, _, rows in auswertung.answers(self.db)]
 
-    def test_counts(self):
-        self.assertEqual(self.answer[0], [("angenommen", len(self.good)), ("zum Menschen", len(self.unclear))])
+    def test_counts_and_sums(self):
+        self.assertEqual([row[1] for row in self.answer[0]], [len(self.good), len(self.open)])
+        self.assertAlmostEqual(self.answer[0][0][2], float(sum(Decimal(row[7]) for row in self.good)))
+        self.assertAlmostEqual(self.answer[0][1][2], float(sum(Decimal(row[3]) for row in self.open if row[3])))
 
-    def test_money(self):
-        total = sum(float(r["Gesamt EUR"]) for r in self.good)
-        self.assertAlmostEqual(sum(r[2] for r in self.answer[1]), total, places=2)
+    def test_every_euro_has_a_type_of_cost(self):
+        self.assertAlmostEqual(sum(row[2] for row in self.answer[1]), float(sum(Decimal(row[5]) for row in self.good)))
+
+    def test_suppliers_without_a_check_are_listed_too(self):
+        wanted = Counter(row[2] for row in self.open)
+        self.assertEqual(dict(self.answer[2]), {row[1]: wanted[row[1]] for row in auswertung.read(auswertung.DATA / "0_Listen/Lieferanten.csv")})
 
     def test_above_average(self):
-        mean = sum(float(r["Gesamt EUR"]) for r in self.good) / len(self.good)
-        self.assertEqual({r[0] for r in self.answer[2]}, {r["Formular-Nr"] for r in self.good if float(r["Gesamt EUR"]) > mean})
+        amounts = [Decimal(row[3]) for row in self.open if row[3]]
+        mean = sum(amounts) / len(amounts)
+        self.assertEqual([row[2] for row in self.answer[3]], [float(a) for a in sorted(amounts, reverse=True) if a > mean])
 
-    def test_every_reason_is_counted(self):
-        self.assertEqual(sum(r[1] for r in self.answer[3]), len(self.unclear))
-
-    def test_same_number_twice_is_refused(self):
+    def test_an_invoice_cannot_be_stored_twice(self):
         with self.assertRaises(sqlite3.IntegrityError):
-            self.db.execute("INSERT INTO bestellungen (formular_nr) VALUES ('BA-2026-001')")
+            self.db.execute("INSERT INTO rechnungen (lieferant, rechnungs_nr) VALUES (?, ?)", (self.good[0][2], self.good[0][0]))
 
 
 if __name__ == "__main__":

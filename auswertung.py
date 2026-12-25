@@ -1,4 +1,4 @@
-"""Loads the robot's two result lists into a small SQLite database and answers the questions in sql/fragen.sql.
+"""Loads the robot's lists into a small SQLite database and answers the questions in sql/fragen.sql.
 
 Run:  python auswertung.py      (Python only, nothing to install)
 """
@@ -11,19 +11,23 @@ DATA = HERE / "uipath" / "Data"
 
 
 def read(path):
+    """The rows of a list. An empty field becomes NULL, so an unreadable invoice does not count as 0 euros."""
     with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.reader(f, delimiter=";"))[1:]      # without the header line
+        return [[value or None for value in row] for row in list(csv.reader(f, delimiter=";"))[1:]]
 
 
 def load(database=":memory:"):
     db = sqlite3.connect(database)
     db.executescript("""
-        CREATE TABLE bestellungen (formular_nr TEXT PRIMARY KEY, datum TEXT, name TEXT, abteilung TEXT,
-                                   artikel TEXT, menge INTEGER, gesamt_eur REAL, kategorie TEXT);
-        CREATE TABLE pruefliste (datei TEXT PRIMARY KEY, formular_nr TEXT, grund TEXT);
+        CREATE TABLE lieferanten (ust_id TEXT PRIMARY KEY, name TEXT, iban TEXT, kostenart TEXT, telefon TEXT);
+        CREATE TABLE rechnungen (rechnungs_nr TEXT, rechnungsdatum TEXT, lieferant TEXT, bestell_nr TEXT, kostenart TEXT,
+                                 netto_eur REAL, steuer_eur REAL, brutto_eur REAL, iban TEXT, faellig TEXT,
+                                 PRIMARY KEY (lieferant, rechnungs_nr));
+        CREATE TABLE pruefliste (datei TEXT PRIMARY KEY, rechnungs_nr TEXT, lieferant TEXT, brutto_eur REAL, grund TEXT, telefon TEXT);
     """)
-    db.executemany("INSERT INTO bestellungen VALUES (?,?,?,?,?,?,?,?)", read(DATA / "3_Ergebnis" / "Ergebnis.csv"))
-    db.executemany("INSERT INTO pruefliste VALUES (?,?,?)", read(DATA / "2_Pruefen" / "Pruefliste.csv"))
+    for table, name in (("lieferanten", "0_Listen/Lieferanten.csv"), ("rechnungen", "3_Ergebnis/Ergebnis.csv"), ("pruefliste", "2_Pruefen/Pruefliste.csv")):
+        rows = read(DATA / name)
+        db.executemany(f"INSERT INTO {table} VALUES ({','.join('?' * len(rows[0]))})", rows)
     return db
 
 
@@ -40,4 +44,4 @@ if __name__ == "__main__":
     for question, columns, rows in answers(load()):
         print(f"\n{question}\n  " + " | ".join(columns))
         for row in rows:
-            print("  " + " | ".join(str(v) for v in row))
+            print("  " + " | ".join(str(value) for value in row))

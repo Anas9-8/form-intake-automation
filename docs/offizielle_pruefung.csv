@@ -1,0 +1,13 @@
+﻿Datei;Offizielles Prüfprogramm;Meldung
+01_buerobedarf.xml;angenommen;
+02_druckerei.xml;angenommen;
+03_ohne_lieferdatum.xml;angenommen;BR-DE-TMP-32
+04_doppelt.xml;angenommen;
+05_summe_falsch.xml;abgelehnt;BR-CO-15
+06_it_service.xml;angenommen;
+07_neue_iban.xml;angenommen;
+08_mehr_als_bestellt.xml;angenommen;
+09_ueber_1000_euro.xml;angenommen;
+10_unbekannter_lieferant.xml;angenommen;BR-DE-19
+11_falscher_empfaenger.xml;angenommen;
+12_beschaedigt.xml;abgelehnt;generic-error

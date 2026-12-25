@@ -1,7 +1,7 @@
 {
-  "name": "Formular_Eingang",
+  "name": "Rechnungseingang",
   "projectId": "7064a167-d5f9-46b9-bad5-b43d9ca75f68",
-  "description": "Reads fictional order forms, checks them with rules, sends doubtful ones to a person",
+  "description": "Reads e-invoices (XRechnung), checks them with nine rules and gives doubtful ones to a person",
   "main": "Main.xaml",
   "dependencies": {
     "UiPath.Excel.Activities": "[3.8.1]",
@@ -11,7 +11,7 @@
   "entitiesStores": [],
   "schemaVersion": "4.1",
   "studioVersion": "27.0.208.0",
-  "projectVersion": "1.0.0",
+  "projectVersion": "2.0.0",
   "runtimeOptions": {
     "autoDispose": false,
     "netFrameworkLazyLoading": false,

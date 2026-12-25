@@ -1,0 +1,10 @@
+﻿Datei;Rechnungs-Nr;Lieferant;Brutto EUR;Grund;Telefon laut Lieferantenliste
+03_ohne_lieferdatum.xml;TG-77;Test Gebäudereinigung GmbH;285.60;Pflichtangabe fehlt: Leistungsdatum;069 90009 404
+04_doppelt.xml;RE-1001;Muster Bürobedarf GmbH;214.20;Rechnungs-Nr gibt es schon | Betrag ist höher als die offene Bestellung;069 90009 101
+05_summe_falsch.xml;TG-78;Test Gebäudereinigung GmbH;295.60;Beträge stimmen nicht: Netto plus Steuer muss Brutto sein;069 90009 404
+07_neue_iban.xml;RE-1019;Muster Bürobedarf GmbH;114.24;IBAN ist anders als beim Lieferanten gespeichert;069 90009 101
+08_mehr_als_bestellt.xml;D-325;Beispiel Druck KG;595.00;Betrag ist höher als die offene Bestellung;069 90009 202
+09_ueber_1000_euro.xml;IT-5533;Probe IT-Service GmbH;1523.20;Über 1000 Euro: Freigabe nötig;069 90009 303
+10_unbekannter_lieferant.xml;2026-9;Fantasie Verlag UG;473.62;Lieferant ist nicht bekannt | IBAN fehlt oder ist ungültig | Keine passende Bestellung;
+11_falscher_empfaenger.xml;D-330;Beispiel Druck KG;71.40;Rechnung ist nicht an uns gerichtet | Keine passende Bestellung;069 90009 202
+12_beschaedigt.xml;;;;Datei ist nicht lesbar;

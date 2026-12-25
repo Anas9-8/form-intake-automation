@@ -1,0 +1,198 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Rechnung_Pruefen" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Felder" Type="InArgument(scg:Dictionary(x:String, x:String))" />
+    <x:Property Name="in_dt_Felder" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="in_Lieferant" Type="InArgument(sd:DataRow)" />
+    <x:Property Name="in_Bestellung" Type="InArgument(sd:DataRow)" />
+    <x:Property Name="in_BekannteRechnungen" Type="InArgument(scg:List(x:String))" />
+    <x:Property Name="in_Firma" Type="InArgument(x:String)" />
+    <x:Property Name="in_Grenze" Type="InArgument(x:Decimal)" />
+    <x:Property Name="out_Grund" Type="OutArgument(x:String)" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Globalization</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.Data.DataSetExtensions</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Rechnung mit neun Regeln prüfen" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="scg:List(x:String)" Name="gruende" Default="[New List(Of String)()]" />
+      <Variable x:TypeArguments="x:String" Name="fehlend" />
+      <Variable x:TypeArguments="x:Boolean" Name="betraegeLesbar" />
+      <Variable x:TypeArguments="x:Decimal" Name="netto" />
+      <Variable x:TypeArguments="x:Decimal" Name="steuer" />
+      <Variable x:TypeArguments="x:Decimal" Name="brutto" />
+      <Variable x:TypeArguments="x:String" Name="ibanZahlen" />
+      <Variable x:TypeArguments="x:Int32" Name="ibanRest" />
+    </Sequence.Variables>
+    <Assign DisplayName="Leere Pflichtangaben suchen" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[fehlend]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[String.Join(", ", in_dt_Felder.AsEnumerable().Where(Function(z) z("Pflicht").ToString() = "ja" AndAlso in_Felder(z("Feld").ToString()) = "").Select(Function(z) z("Feld").ToString()))]</InArgument></Assign.Value>
+    </Assign>
+    <If DisplayName="Regel 1: Fehlt eine Pflichtangabe?" Condition="[fehlend &lt;&gt; &quot;&quot;]" sap2010:WorkflowViewState.IdRef="If_1">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_2">
+          <InvokeMethod DisplayName="Grund merken: Pflichtangabe" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_1">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Pflichtangabe fehlt: " &amp; fehlend]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 2: An eine andere Firma gerichtet?" Condition="[in_Felder(&quot;Empfänger&quot;) &lt;&gt; in_Firma]" sap2010:WorkflowViewState.IdRef="If_2">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_3">
+          <InvokeMethod DisplayName="Grund merken: falscher Empfänger" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_2">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Rechnung ist nicht an uns gerichtet"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 3: Lieferant unbekannt?" Condition="[in_Lieferant Is Nothing]" sap2010:WorkflowViewState.IdRef="If_3">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_4">
+          <InvokeMethod DisplayName="Grund merken: Lieferant" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_3">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Lieferant ist nicht bekannt"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 4: Rechnung schon gesehen?" Condition="[in_BekannteRechnungen.Contains(in_Felder(&quot;USt-IdNr&quot;) &amp; &quot; &quot; &amp; in_Felder(&quot;Rechnungs-Nr&quot;))]" sap2010:WorkflowViewState.IdRef="If_4">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_5">
+          <InvokeMethod DisplayName="Grund merken: doppelt" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_4">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Rechnungs-Nr gibt es schon"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Sind alle drei Beträge Zahlen?" sap2010:WorkflowViewState.IdRef="Assign_2">
+      <Assign.To><OutArgument x:TypeArguments="x:Boolean">[betraegeLesbar]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Boolean">[{"Netto", "Steuer", "Brutto"}.All(Function(name) Regex.IsMatch(in_Felder(name), "^[0-9]{1,9}([.][0-9]{1,2})?$"))]</InArgument></Assign.Value>
+    </Assign>
+    <If DisplayName="Beträge in Zahlen umwandeln" Condition="[betraegeLesbar]" sap2010:WorkflowViewState.IdRef="If_5">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_6">
+          <Assign DisplayName="Netto als Zahl" sap2010:WorkflowViewState.IdRef="Assign_3">
+            <Assign.To><OutArgument x:TypeArguments="x:Decimal">[netto]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_Felder("Netto"), CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Steuer als Zahl" sap2010:WorkflowViewState.IdRef="Assign_4">
+            <Assign.To><OutArgument x:TypeArguments="x:Decimal">[steuer]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_Felder("Steuer"), CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+          <Assign DisplayName="Brutto als Zahl" sap2010:WorkflowViewState.IdRef="Assign_5">
+            <Assign.To><OutArgument x:TypeArguments="x:Decimal">[brutto]</OutArgument></Assign.To>
+            <Assign.Value><InArgument x:TypeArguments="x:Decimal">[Decimal.Parse(in_Felder("Brutto"), CultureInfo.InvariantCulture)]</InArgument></Assign.Value>
+          </Assign>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 5: Stimmen die Beträge nicht?" Condition="[Not betraegeLesbar OrElse netto + steuer &lt;&gt; brutto]" sap2010:WorkflowViewState.IdRef="If_6">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_7">
+          <InvokeMethod DisplayName="Grund merken: Beträge" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_5">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Beträge stimmen nicht: Netto plus Steuer muss Brutto sein"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="IBAN umstellen, Buchstaben werden Zahlen (A = 10)" sap2010:WorkflowViewState.IdRef="Assign_6">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[ibanZahlen]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[If(Regex.IsMatch(in_Felder("IBAN"), "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"), String.Concat((in_Felder("IBAN").Substring(4) &amp; in_Felder("IBAN").Substring(0, 4)).Select(Function(z) If(Char.IsDigit(z), z.ToString(), (Convert.ToInt32(z) - 55).ToString()))), "")]</InArgument></Assign.Value>
+    </Assign>
+    <Assign DisplayName="Rest der Division durch 97" sap2010:WorkflowViewState.IdRef="Assign_7">
+      <Assign.To><OutArgument x:TypeArguments="x:Int32">[ibanRest]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:Int32">[ibanZahlen.Aggregate(0, Function(rest, ziffer) (rest * 10 + Convert.ToInt32(ziffer) - 48) Mod 97)]</InArgument></Assign.Value>
+    </Assign>
+    <If DisplayName="Regel 6: IBAN ungültig?" Condition="[ibanRest &lt;&gt; 1]" sap2010:WorkflowViewState.IdRef="If_7">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_8">
+          <InvokeMethod DisplayName="Grund merken: IBAN ungültig" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_6">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["IBAN fehlt oder ist ungültig"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 7: Andere IBAN als gespeichert?" Condition="[in_Lieferant IsNot Nothing AndAlso in_Lieferant(&quot;IBAN&quot;).ToString() &lt;&gt; in_Felder(&quot;IBAN&quot;)]" sap2010:WorkflowViewState.IdRef="If_8">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_9">
+          <InvokeMethod DisplayName="Grund merken: fremde IBAN" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_7">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["IBAN ist anders als beim Lieferanten gespeichert"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <If DisplayName="Regel 8: Gibt es eine Bestellung?" Condition="[in_Bestellung Is Nothing]" sap2010:WorkflowViewState.IdRef="If_9">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_10">
+          <InvokeMethod DisplayName="Grund merken: keine Bestellung" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_8">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Keine passende Bestellung"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+      <If.Else>
+        <Sequence DisplayName="Else" sap2010:WorkflowViewState.IdRef="Sequence_11">
+          <If DisplayName="Mehr als noch offen?" Condition="[netto &gt; Decimal.Parse(in_Bestellung(&quot;Netto EUR&quot;).ToString(), CultureInfo.InvariantCulture)]" sap2010:WorkflowViewState.IdRef="If_10">
+            <If.Then>
+              <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_12">
+                <InvokeMethod DisplayName="Grund merken: zu hoher Betrag" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_9">
+                  <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+                  <InArgument x:TypeArguments="x:String">["Betrag ist höher als die offene Bestellung"]</InArgument>
+                </InvokeMethod>
+              </Sequence>
+            </If.Then>
+          </If>
+        </Sequence>
+      </If.Else>
+    </If>
+    <If DisplayName="Regel 9: Über der Freigabegrenze?" Condition="[brutto &gt; in_Grenze]" sap2010:WorkflowViewState.IdRef="If_11">
+      <If.Then>
+        <Sequence DisplayName="Then" sap2010:WorkflowViewState.IdRef="Sequence_13">
+          <InvokeMethod DisplayName="Grund merken: Freigabe" MethodName="Add" sap2010:WorkflowViewState.IdRef="InvokeMethod_10">
+            <InvokeMethod.TargetObject><InArgument x:TypeArguments="scg:List(x:String)">[gruende]</InArgument></InvokeMethod.TargetObject>
+            <InArgument x:TypeArguments="x:String">["Über " &amp; in_Grenze.ToString("0") &amp; " Euro: Freigabe nötig"]</InArgument>
+          </InvokeMethod>
+        </Sequence>
+      </If.Then>
+    </If>
+    <Assign DisplayName="Alle Gründe zusammenfassen" sap2010:WorkflowViewState.IdRef="Assign_8">
+      <Assign.To><OutArgument x:TypeArguments="x:String">[out_Grund]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="x:String">[String.Join(" | ", gruende)]</InArgument></Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Prüfergebnis melden" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Geprüft: &quot; &amp; in_Felder(&quot;Rechnungs-Nr&quot;) &amp; If(gruende.Count = 0, &quot;, in Ordnung&quot;, &quot;, zum Menschen: &quot; &amp; out_Grund)]" />
+  </Sequence>
+</Activity>

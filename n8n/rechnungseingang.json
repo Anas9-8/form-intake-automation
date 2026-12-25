@@ -1,0 +1,633 @@
+{
+  "id": "rechnungseingang1",
+  "name": "Rechnungseingang",
+  "nodes": [
+    {
+      "id": "start-von-hand",
+      "name": "Start von Hand",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "feldliste-lesen",
+      "name": "Feldliste lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $env.RECHNUNGEN_ORDNER }}/uipath/Data/0_Listen/Felder.csv",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "feldliste-ffnen",
+      "name": "Feldliste öffnen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "headerRow": true,
+          "enableBOM": true
+        }
+      }
+    },
+    {
+      "id": "lieferanten-lesen",
+      "name": "Lieferanten lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $env.RECHNUNGEN_ORDNER }}/uipath/Data/0_Listen/Lieferanten.csv",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "lieferanten-ffnen",
+      "name": "Lieferanten öffnen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "headerRow": true,
+          "enableBOM": true
+        }
+      }
+    },
+    {
+      "id": "bestellungen-lesen",
+      "name": "Bestellungen lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        0
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $env.RECHNUNGEN_ORDNER }}/uipath/Data/0_Listen/Bestellungen.csv",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "bestellungen-ffnen",
+      "name": "Bestellungen öffnen",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        1320,
+        0
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "headerRow": true,
+          "enableBOM": true
+        }
+      }
+    },
+    {
+      "id": "rechnungen-lesen",
+      "name": "Rechnungen lesen",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        0,
+        260
+      ],
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "={{ $env.RECHNUNGEN_ORDNER }}/uipath/Data/1_Eingang/*.xml",
+        "options": {}
+      },
+      "executeOnce": true
+    },
+    {
+      "id": "datei-zu-text",
+      "name": "Datei zu Text",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        220,
+        260
+      ],
+      "parameters": {
+        "operation": "xml",
+        "destinationKey": "data",
+        "options": {}
+      }
+    },
+    {
+      "id": "nummer-dazu",
+      "name": "Nummer dazu",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        260
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "data",
+              "value": "={{ '<datei><nummer>' + $itemIndex + '</nummer>' + $json.data.replace(/<[?]xml[^>]*[?]>/, '') + '</datei>' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "xml-ffnen",
+      "name": "XML öffnen",
+      "type": "n8n-nodes-base.xml",
+      "typeVersion": 1,
+      "position": [
+        660,
+        260
+      ],
+      "parameters": {
+        "mode": "xmlToJson",
+        "dataPropertyName": "data",
+        "options": {
+          "explicitArray": false,
+          "ignoreAttrs": true
+        }
+      },
+      "onError": "continueRegularOutput",
+      "alwaysOutputData": true
+    },
+    {
+      "id": "neun-regeln-pr-fen",
+      "name": "Neun Regeln prüfen",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        260
+      ],
+      "parameters": {
+        "jsCode": "// The nine rules for incoming invoices, in the same order as uipath/Rechnung_Pruefen.xaml.\n// The web page and the n8n workflow use this file.\n\nconst WIR = 'Beispiel Handel GmbH';   // the invented company that receives the invoices\nconst GRENZE = 1000;                  // euros; above this amount a person has to approve\n\nconst REGELN = [\n  ['Pflichtangaben sind da', 'Required details are there'], ['An uns gerichtet', 'Addressed to us'], ['Lieferant ist bekannt', 'Supplier is known'],\n  ['Nummer ist neu', 'Number is new'], ['Beträge stimmen', 'Amounts are right'], ['IBAN ist gültig', 'IBAN is valid'],\n  ['IBAN gehört zum Lieferanten', 'IBAN belongs to supplier'], ['Bestellung deckt den Betrag', 'Order covers the amount'], ['Höchstens 1.000 €', 'At most €1,000'],\n];\n\n/** Invoices come from outside. In a list, a ; would start a new column and a text with = in front would be a formula in Excel. */\nconst sauber = (text) => text.replace(/\\s+/g, ' ').trim().replaceAll(';', ',').replace(/^[=+@-]/, \"'$&\");\n\n/** Reads the fields of one invoice. The list Felder.csv says where each field stands in the file.\n *  `kind` finds a child by its name and `text` returns the text of a node: both depend on the tool that opened the XML. */\nfunction lesen(wurzel, felder, kind, text) {\n  return Object.fromEntries(felder.map(({ Feld, Pfad }) => {\n    const knoten = Pfad.split('/').reduce((k, name) => k && kind(k, name), wurzel);\n    return [Feld, knoten ? sauber(text(knoten)) : ''];\n  }));\n}\n\n/** Money is counted in cents, because 0.1 + 0.2 is not exactly 0.3 on a computer. A text that is no amount gives NaN. */\nconst cent = (text) => (/^[0-9]{1,9}([.][0-9]{1,2})?$/.test(text) ? Math.round(Number(text) * 100) : NaN);\n\n/** Check digits of a bank account: first four characters to the end, A = 10 to Z = 35, then divide by 97. The rest must be 1. */\nfunction ibanStimmt(iban) {\n  if (!/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/.test(iban)) return false;\n  const zahlen = [...(iban.slice(4) + iban.slice(0, 4))].map((zeichen) => parseInt(zeichen, 36)).join('');\n  return [...zahlen].reduce((rest, ziffer) => (rest * 10 + Number(ziffer)) % 97, 0) === 1;\n}\n\n/** Checks one invoice. f: its fields, listen: { felder, lieferanten, bestellungen }, frueher: the results of the invoices before it. */\nfunction pruefen(f, listen, frueher = []) {\n  const gruende = [], melde = (regel, de, en) => gruende.push({ regel, de, en });\n  const fehlend = listen.felder.filter((zeile) => zeile.Pflicht === 'ja' && !f[zeile.Feld]).map((zeile) => zeile.Feld).join(', ');\n  const lieferant = listen.lieferanten.find((zeile) => zeile['USt-IdNr'] === f['USt-IdNr']);\n  const bestellung = listen.bestellungen.find((zeile) => zeile['Bestell-Nr'] === f['Bestell-Nr'] && zeile['USt-IdNr'] === f['USt-IdNr']);\n  const gelesen = frueher.filter((r) => r.felder);\n  const abgerechnet = gelesen.filter((r) => r.ok && r.felder['Bestell-Nr'] === f['Bestell-Nr']).reduce((summe, r) => summe + cent(r.felder.Netto), 0);\n\n  if (fehlend) melde(1, `Pflichtangabe fehlt: ${fehlend}`, `Required detail missing: ${fehlend}`);\n  if (f.Empfänger !== WIR) melde(2, 'Rechnung ist nicht an uns gerichtet', 'Invoice is not addressed to us');\n  if (!lieferant) melde(3, 'Lieferant ist nicht bekannt', 'Supplier is not known');\n  if (gelesen.some((r) => r.felder['USt-IdNr'] === f['USt-IdNr'] && r.felder['Rechnungs-Nr'] === f['Rechnungs-Nr'])) melde(4, 'Rechnungs-Nr gibt es schon', 'Invoice number already exists');\n  if (cent(f.Netto) + cent(f.Steuer) !== cent(f.Brutto)) melde(5, 'Beträge stimmen nicht: Netto plus Steuer muss Brutto sein', 'Amounts are wrong: net plus tax must be the total');\n  if (!ibanStimmt(f.IBAN)) melde(6, 'IBAN fehlt oder ist ungültig', 'IBAN is missing or invalid');\n  if (lieferant && f.IBAN !== lieferant.IBAN) melde(7, 'IBAN ist anders als beim Lieferanten gespeichert', 'IBAN differs from the one stored for this supplier');\n  if (!bestellung) melde(8, 'Keine passende Bestellung', 'No matching order');\n  else if (cent(f.Netto) > cent(bestellung['Netto EUR']) - abgerechnet) melde(8, 'Betrag ist höher als die offene Bestellung', 'Amount is higher than the open order');\n  if (cent(f.Brutto) > GRENZE * 100) melde(9, 'Über 1000 Euro: Freigabe nötig', 'Over 1,000 euros: approval needed');\n\n  return { felder: f, ok: gruende.length === 0, gruende, kostenart: lieferant?.Kostenart ?? '', telefon: lieferant?.Telefon ?? '' };\n}\n\n/** The result for a file that cannot be opened. */\nconst NICHT_LESBAR = { felder: null, ok: false, kostenart: '', telefon: '', gruende: [{ regel: 0, de: 'Datei ist nicht lesbar', en: 'File cannot be read' }] };\n\nconst zeilen = (knoten) => $(knoten).all().map((item) => item.json);\nconst listen = { felder: zeilen('Feldliste öffnen'), lieferanten: zeilen('Lieferanten öffnen'), bestellungen: zeilen('Bestellungen öffnen') };\nfor (const [name, spalte] of [['felder', 'Feld'], ['lieferanten', 'USt-IdNr'], ['bestellungen', 'Bestell-Nr']]) if (!listen[name][0]?.[spalte]) throw new Error('Die Liste ' + name + ' hat keine Spalte ' + spalte);\n// The XML node gives { 'cbc:ID': 'RE-1001', ... }. A part that occurs several times is a list: take the first one.\nconst kind = (knoten, name) => { const [, wert] = Object.entries(knoten).find(([key]) => key.split(':').pop() === name) ?? []; return Array.isArray(wert) ? wert[0] : wert; };\nconst text = (wert) => (typeof wert === 'string' ? wert : '');\n\nconst dateien = $('Rechnungen lesen').all().map((item) => item.json.fileName);\n// The XML node silently drops a file it cannot open. The number from the step before shows which one is missing.\nconst gelesen = new Map($input.all().filter((item) => item.json.datei).map(({ json: { datei } }) => [Number(datei.nummer), kind(datei, 'Invoice')]));\nconst ergebnisse = [];\nfor (const [i, datei] of dateien.entries()) {\n  const wurzel = gelesen.get(i);\n  ergebnisse.push({ datei, ...(wurzel ? pruefen(lesen(wurzel, listen.felder, kind, text), listen, ergebnisse) : NICHT_LESBAR) });\n}\nreturn ergebnisse.map((r) => ({ json: { ...r.felder, Datei: r.datei, ok: r.ok, Kostenart: r.kostenart, Telefon: r.telefon, Grund: r.gruende.map((g) => g.de).join(' | ') } }));"
+      }
+    },
+    {
+      "id": "alles-richtig-",
+      "name": "Alles richtig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        260
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ok",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "buchungszeile",
+      "name": "Buchungszeile",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        160
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "Rechnungs-Nr",
+              "value": "={{ $json['Rechnungs-Nr'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1",
+              "name": "Rechnungsdatum",
+              "value": "={{ $json['Rechnungsdatum'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "Lieferant",
+              "value": "={{ $json['Verkäufer'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "Bestell-Nr",
+              "value": "={{ $json['Bestell-Nr'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "Kostenart",
+              "value": "={{ $json['Kostenart'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "Netto EUR",
+              "value": "={{ $json['Netto'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6",
+              "name": "Steuer EUR",
+              "value": "={{ $json['Steuer'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "7",
+              "name": "Brutto EUR",
+              "value": "={{ $json['Brutto'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "8",
+              "name": "IBAN",
+              "value": "={{ $json['IBAN'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "9",
+              "name": "Fällig",
+              "value": "={{ $json['Fällig'] ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "ergebnis-als-csv",
+      "name": "Ergebnis als CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        160
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "ergebnis-speichern",
+      "name": "Ergebnis speichern",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        160
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $env.RECHNUNGEN_ORDNER }}/n8n/ausgabe/Ergebnis.csv",
+        "options": {}
+      }
+    },
+    {
+      "id": "zeile-mit-grund",
+      "name": "Zeile mit Grund",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1320,
+        380
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "0",
+              "name": "Datei",
+              "value": "={{ $json['Datei'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1",
+              "name": "Rechnungs-Nr",
+              "value": "={{ $json['Rechnungs-Nr'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2",
+              "name": "Lieferant",
+              "value": "={{ $json['Verkäufer'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "3",
+              "name": "Brutto EUR",
+              "value": "={{ $json['Brutto'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4",
+              "name": "Grund",
+              "value": "={{ $json['Grund'] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "5",
+              "name": "Telefon laut Lieferantenliste",
+              "value": "={{ $json['Telefon'] ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "pr-fliste-als-csv",
+      "name": "Prüfliste als CSV",
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        1540,
+        380
+      ],
+      "parameters": {
+        "operation": "csv",
+        "options": {
+          "delimiter": ";",
+          "headerRow": true
+        }
+      }
+    },
+    {
+      "id": "pr-fliste-speichern",
+      "name": "Prüfliste speichern",
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        1760,
+        380
+      ],
+      "parameters": {
+        "operation": "write",
+        "fileName": "={{ $env.RECHNUNGEN_ORDNER }}/n8n/ausgabe/Pruefliste.csv",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Start von Hand": {
+      "main": [
+        [
+          {
+            "node": "Feldliste lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feldliste lesen": {
+      "main": [
+        [
+          {
+            "node": "Feldliste öffnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Feldliste öffnen": {
+      "main": [
+        [
+          {
+            "node": "Lieferanten lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lieferanten lesen": {
+      "main": [
+        [
+          {
+            "node": "Lieferanten öffnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lieferanten öffnen": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen lesen": {
+      "main": [
+        [
+          {
+            "node": "Bestellungen öffnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bestellungen öffnen": {
+      "main": [
+        [
+          {
+            "node": "Rechnungen lesen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rechnungen lesen": {
+      "main": [
+        [
+          {
+            "node": "Datei zu Text",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datei zu Text": {
+      "main": [
+        [
+          {
+            "node": "Nummer dazu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nummer dazu": {
+      "main": [
+        [
+          {
+            "node": "XML öffnen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "XML öffnen": {
+      "main": [
+        [
+          {
+            "node": "Neun Regeln prüfen",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Neun Regeln prüfen": {
+      "main": [
+        [
+          {
+            "node": "Alles richtig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alles richtig?": {
+      "main": [
+        [
+          {
+            "node": "Buchungszeile",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Zeile mit Grund",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buchungszeile": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis als CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ergebnis als CSV": {
+      "main": [
+        [
+          {
+            "node": "Ergebnis speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zeile mit Grund": {
+      "main": [
+        [
+          {
+            "node": "Prüfliste als CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prüfliste als CSV": {
+      "main": [
+        [
+          {
+            "node": "Prüfliste speichern",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false
+}

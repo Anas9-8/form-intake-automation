@@ -1,0 +1,2 @@
+# the lists keep the line ends that Excel and UiPath write
+*.csv -text

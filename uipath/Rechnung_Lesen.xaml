@@ -1,0 +1,81 @@
+<Activity mc:Ignorable="sap sap2010" x:Class="Rechnung_Lesen" sap2010:WorkflowViewState.IdRef="ActivityBuilder_1" xmlns="http://schemas.microsoft.com/netfx/2009/xaml/activities" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:sap="http://schemas.microsoft.com/netfx/2009/xaml/activities/presentation" xmlns:sap2010="http://schemas.microsoft.com/netfx/2010/xaml/activities/presentation" xmlns:scg="clr-namespace:System.Collections.Generic;assembly=System.Private.CoreLib" xmlns:sco="clr-namespace:System.Collections.ObjectModel;assembly=System.Private.CoreLib" xmlns:sd="clr-namespace:System.Data;assembly=System.Data.Common" xmlns:sxl="clr-namespace:System.Xml.Linq;assembly=System.Private.Xml.Linq" xmlns:ui="http://schemas.uipath.com/workflow/activities" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <x:Members>
+    <x:Property Name="in_Datei" Type="InArgument(x:String)" />
+    <x:Property Name="in_dt_Felder" Type="InArgument(sd:DataTable)" />
+    <x:Property Name="out_Felder" Type="OutArgument(scg:Dictionary(x:String, x:String))" />
+  </x:Members>
+  <TextExpression.NamespacesForImplementation>
+    <sco:Collection x:TypeArguments="x:String">
+      <x:String>System</x:String>
+      <x:String>System.Collections.Generic</x:String>
+      <x:String>System.Data</x:String>
+      <x:String>System.Linq</x:String>
+      <x:String>System.Text.RegularExpressions</x:String>
+      <x:String>System.Xml.Linq</x:String>
+      <x:String>UiPath.Core</x:String>
+      <x:String>UiPath.Core.Activities</x:String>
+    </sco:Collection>
+  </TextExpression.NamespacesForImplementation>
+  <TextExpression.ReferencesForImplementation>
+    <sco:Collection x:TypeArguments="AssemblyReference">
+      <AssemblyReference>System.Activities</AssemblyReference>
+      <AssemblyReference>Microsoft.VisualBasic</AssemblyReference>
+      <AssemblyReference>System.Private.CoreLib</AssemblyReference>
+      <AssemblyReference>System</AssemblyReference>
+      <AssemblyReference>System.Core</AssemblyReference>
+      <AssemblyReference>System.Linq</AssemblyReference>
+      <AssemblyReference>System.Collections</AssemblyReference>
+      <AssemblyReference>System.Data</AssemblyReference>
+      <AssemblyReference>System.Data.Common</AssemblyReference>
+      <AssemblyReference>System.ComponentModel.TypeConverter</AssemblyReference>
+      <AssemblyReference>System.Text.RegularExpressions</AssemblyReference>
+      <AssemblyReference>System.Xml</AssemblyReference>
+      <AssemblyReference>System.Private.Xml</AssemblyReference>
+      <AssemblyReference>System.Xml.Linq</AssemblyReference>
+      <AssemblyReference>System.Private.Xml.Linq</AssemblyReference>
+      <AssemblyReference>UiPath.System.Activities</AssemblyReference>
+    </sco:Collection>
+  </TextExpression.ReferencesForImplementation>
+  <Sequence DisplayName="Rechnung lesen" sap2010:WorkflowViewState.IdRef="Sequence_1">
+    <Sequence.Variables>
+      <Variable x:TypeArguments="sxl:XElement" Name="rechnung" />
+      <Variable x:TypeArguments="scg:Dictionary(x:String, x:String)" Name="felder" Default="[New Dictionary(Of String, String)()]" />
+    </Sequence.Variables>
+    <Assign DisplayName="XML-Datei öffnen, nur Rechnungen" sap2010:WorkflowViewState.IdRef="Assign_1">
+      <Assign.To><OutArgument x:TypeArguments="sxl:XElement">[rechnung]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="sxl:XElement">[XDocument.Load(in_Datei).Elements().Single(Function(e) e.Name.LocalName = "Invoice" AndAlso e.Document.DocumentType Is Nothing)]</InArgument></Assign.Value>
+    </Assign>
+    <ui:ForEachRow DisplayName="Für jede Zeile der Feldliste" DataTable="[in_dt_Felder]" sap2010:WorkflowViewState.IdRef="ForEachRow_1">
+      <ui:ForEachRow.Body>
+        <ActivityAction x:TypeArguments="sd:DataRow">
+          <ActivityAction.Argument>
+            <DelegateInArgument x:TypeArguments="sd:DataRow" Name="CurrentRow" />
+          </ActivityAction.Argument>
+          <Sequence DisplayName="Body" sap2010:WorkflowViewState.IdRef="Sequence_2">
+            <Sequence.Variables>
+              <Variable x:TypeArguments="sxl:XElement" Name="stelle" />
+              <Variable x:TypeArguments="x:String" Name="wert" />
+            </Sequence.Variables>
+            <Assign DisplayName="Stelle in der Rechnung suchen" sap2010:WorkflowViewState.IdRef="Assign_2">
+              <Assign.To><OutArgument x:TypeArguments="sxl:XElement">[stelle]</OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="sxl:XElement">[CurrentRow("Pfad").ToString().Split("/"c).Aggregate(rechnung, Function(ort, name) If(ort Is Nothing, Nothing, ort.Elements().FirstOrDefault(Function(e) e.Name.LocalName = name)))]</InArgument></Assign.Value>
+            </Assign>
+            <Assign DisplayName="Text in eine Zeile bringen" sap2010:WorkflowViewState.IdRef="Assign_3">
+              <Assign.To><OutArgument x:TypeArguments="x:String">[wert]</OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:String">[If(stelle Is Nothing, "", Regex.Replace(stelle.Value, "\s+", " ").Trim())]</InArgument></Assign.Value>
+            </Assign>
+            <Assign DisplayName="Text für Listen sicher machen und merken" sap2010:WorkflowViewState.IdRef="Assign_4">
+              <Assign.To><OutArgument x:TypeArguments="x:String">[felder(CurrentRow("Feld").ToString())]</OutArgument></Assign.To>
+              <Assign.Value><InArgument x:TypeArguments="x:String">[Regex.Replace(wert.Replace(";", ","), "^[=+@-]", "'$0")]</InArgument></Assign.Value>
+            </Assign>
+          </Sequence>
+        </ActivityAction>
+      </ui:ForEachRow.Body>
+    </ui:ForEachRow>
+    <Assign DisplayName="Felder zurückgeben" sap2010:WorkflowViewState.IdRef="Assign_5">
+      <Assign.To><OutArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[out_Felder]</OutArgument></Assign.To>
+      <Assign.Value><InArgument x:TypeArguments="scg:Dictionary(x:String, x:String)">[felder]</InArgument></Assign.Value>
+    </Assign>
+    <ui:LogMessage DisplayName="Gelesene Rechnung melden" sap2010:WorkflowViewState.IdRef="LogMessage_1" Level="Trace" Message="[&quot;Gelesen: &quot; &amp; felder(&quot;Rechnungs-Nr&quot;) &amp; &quot; von &quot; &amp; felder(&quot;Verkäufer&quot;)]" />
+  </Sequence>
+</Activity>

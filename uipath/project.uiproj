@@ -1,6 +1,6 @@
 {
-  "Name": "Formular_Eingang",
+  "Name": "Rechnungseingang",
   "ProjectType": "Process",
-  "Description": "Reads fictional order forms, checks them with rules, sends doubtful ones to a person",
+  "Description": "Reads e-invoices (XRechnung), checks them with nine rules and gives doubtful ones to a person",
   "MainFile": "Main.xaml"
 }

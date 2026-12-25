@@ -1,30 +1,36 @@
-﻿2026-12-24 17:53:29;01_ok_ethanol.xlsx;OK;
-2026-12-24 17:53:30;02_ok_handschuhe.xlsx;OK;
-2026-12-24 17:53:30;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
-2026-12-24 17:53:30;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
-2026-12-24 17:53:30;05_ueber_1000_euro.xlsx;PRUEFEN;Ueber 1000 Euro: Genehmigung noetig
-2026-12-24 17:53:30;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
-2026-12-24 17:53:30;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
-2026-12-24 17:53:30;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungueltig (erwartet JJJJ-MM-TT)
-2026-12-24 17:53:30;09_ok_puffer.xlsx;OK;
-2026-12-24 17:53:31;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar
-2026-12-24 18:00:19;01_ok_ethanol.xlsx;OK;
-2026-12-24 18:00:19;02_ok_handschuhe.xlsx;OK;
-2026-12-24 18:00:19;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
-2026-12-24 18:00:19;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
-2026-12-24 18:00:20;05_ueber_1000_euro.xlsx;PRUEFEN;Ueber 1000 Euro: Genehmigung noetig
-2026-12-24 18:00:20;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
-2026-12-24 18:00:20;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
-2026-12-24 18:00:20;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungueltig (erwartet JJJJ-MM-TT)
-2026-12-24 18:00:20;09_ok_puffer.xlsx;OK;
-2026-12-24 18:00:20;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar
-2026-12-24 18:01:05;01_ok_ethanol.xlsx;OK;
-2026-12-24 18:01:05;02_ok_handschuhe.xlsx;OK;
-2026-12-24 18:01:05;03_fehlende_email.xlsx;PRUEFEN;Pflichtfeld fehlt: E-Mail
-2026-12-24 18:01:05;04_menge_als_text.xlsx;PRUEFEN;Menge ist keine ganze Zahl von 1 bis 500
-2026-12-24 18:01:05;05_ueber_1000_euro.xlsx;PRUEFEN;Über 1000 Euro: Genehmigung nötig
-2026-12-24 18:01:05;06_doppelte_nummer.xlsx;PRUEFEN;Formular-Nr ist doppelt
-2026-12-24 18:01:05;07_unklarer_artikel.xlsx;PRUEFEN;Kategorie ist unklar
-2026-12-24 18:01:06;08_falsches_datum.xlsx;PRUEFEN;Datum ist ungültig (erwartet JJJJ-MM-TT)
-2026-12-24 18:01:06;09_ok_puffer.xlsx;OK;
-2026-12-24 18:01:06;10_kaputte_datei.xlsx;PRUEFEN;Datei ist nicht lesbar
+﻿2026-12-25 11:25:43;01_buerobedarf.xml;OK;
+2026-12-25 11:25:44;02_druckerei.xml;OK;
+2026-12-25 11:25:45;03_ohne_lieferdatum.xml;PRUEFEN;Pflichtangabe fehlt: Leistungsdatum
+2026-12-25 11:25:45;04_doppelt.xml;PRUEFEN;Rechnungs-Nr gibt es schon | Betrag ist höher als die offene Bestellung
+2026-12-25 11:25:46;05_summe_falsch.xml;PRUEFEN;Beträge stimmen nicht: Netto plus Steuer muss Brutto sein
+2026-12-25 11:25:46;06_it_service.xml;OK;
+2026-12-25 11:25:47;07_neue_iban.xml;PRUEFEN;IBAN ist anders als beim Lieferanten gespeichert
+2026-12-25 11:25:48;08_mehr_als_bestellt.xml;PRUEFEN;Betrag ist höher als die offene Bestellung
+2026-12-25 11:25:48;09_ueber_1000_euro.xml;PRUEFEN;Über 1000 Euro: Freigabe nötig
+2026-12-25 11:25:49;10_unbekannter_lieferant.xml;PRUEFEN;Lieferant ist nicht bekannt | IBAN fehlt oder ist ungültig | Keine passende Bestellung
+2026-12-25 11:25:49;11_falscher_empfaenger.xml;PRUEFEN;Rechnung ist nicht an uns gerichtet | Keine passende Bestellung
+2026-12-25 11:25:49;12_beschaedigt.xml;PRUEFEN;Datei ist nicht lesbar
+2026-12-25 11:40:18;01_buerobedarf.xml;OK;
+2026-12-25 11:40:23;02_druckerei.xml;OK;
+2026-12-25 11:40:29;03_ohne_lieferdatum.xml;PRUEFEN;Pflichtangabe fehlt: Leistungsdatum
+2026-12-25 11:40:34;04_doppelt.xml;PRUEFEN;Rechnungs-Nr gibt es schon | Betrag ist höher als die offene Bestellung
+2026-12-25 11:40:39;05_summe_falsch.xml;PRUEFEN;Beträge stimmen nicht: Netto plus Steuer muss Brutto sein
+2026-12-25 11:40:44;06_it_service.xml;OK;
+2026-12-25 11:40:49;07_neue_iban.xml;PRUEFEN;IBAN ist anders als beim Lieferanten gespeichert
+2026-12-25 11:40:54;08_mehr_als_bestellt.xml;PRUEFEN;Betrag ist höher als die offene Bestellung
+2026-12-25 11:40:58;09_ueber_1000_euro.xml;PRUEFEN;Über 1000 Euro: Freigabe nötig
+2026-12-25 11:41:02;10_unbekannter_lieferant.xml;PRUEFEN;Lieferant ist nicht bekannt | IBAN fehlt oder ist ungültig | Keine passende Bestellung
+2026-12-25 11:41:02;11_falscher_empfaenger.xml;PRUEFEN;Rechnung ist nicht an uns gerichtet | Keine passende Bestellung
+2026-12-25 11:41:03;12_beschaedigt.xml;PRUEFEN;Datei ist nicht lesbar
+2026-12-25 11:51:50;01_buerobedarf.xml;OK;
+2026-12-25 11:51:56;02_druckerei.xml;OK;
+2026-12-25 11:52:00;03_ohne_lieferdatum.xml;PRUEFEN;Pflichtangabe fehlt: Leistungsdatum
+2026-12-25 11:52:05;04_doppelt.xml;PRUEFEN;Rechnungs-Nr gibt es schon | Betrag ist höher als die offene Bestellung
+2026-12-25 11:52:09;05_summe_falsch.xml;PRUEFEN;Beträge stimmen nicht: Netto plus Steuer muss Brutto sein
+2026-12-25 11:52:13;06_it_service.xml;OK;
+2026-12-25 11:52:16;07_neue_iban.xml;PRUEFEN;IBAN ist anders als beim Lieferanten gespeichert
+2026-12-25 11:52:19;08_mehr_als_bestellt.xml;PRUEFEN;Betrag ist höher als die offene Bestellung
+2026-12-25 11:52:20;09_ueber_1000_euro.xml;PRUEFEN;Über 1000 Euro: Freigabe nötig
+2026-12-25 11:52:20;10_unbekannter_lieferant.xml;PRUEFEN;Lieferant ist nicht bekannt | IBAN fehlt oder ist ungültig | Keine passende Bestellung
+2026-12-25 11:52:20;11_falscher_empfaenger.xml;PRUEFEN;Rechnung ist nicht an uns gerichtet | Keine passende Bestellung
+2026-12-25 11:52:21;12_beschaedigt.xml;PRUEFEN;Datei ist nicht lesbar
